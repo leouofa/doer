@@ -51,6 +51,8 @@ services:
       # Comma-separated hostnames to allow besides localhost and IP addresses,
       # for example a Tailscale MagicDNS name or an ngrok domain.
       RAILS_DEVELOPMENT_HOSTS: ${RAILS_DEVELOPMENT_HOSTS:-}
+      # Enable API response caching in dev mode by default; set to false to disable.
+      API_CACHE_ENABLED: ${API_CACHE_ENABLED:-true}
     volumes:
       - .:/rails
     ports:

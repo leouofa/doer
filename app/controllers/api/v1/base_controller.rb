@@ -103,6 +103,22 @@ module Api
           url: url
         }
       end
+
+      def api_cache_enabled?
+        perform_caching
+      end
+
+      def render_cached_json(cache_key:, etag:, last_modified: nil, expires_in: 10.days, &block)
+        unless api_cache_enabled?
+          return render json: block.call
+        end
+
+        expires_in expires_in, public: false, must_revalidate: true
+        if stale?(etag: etag, last_modified: last_modified, public: false)
+          payload = Rails.cache.fetch(cache_key, expires_in: expires_in, &block)
+          render json: payload
+        end
+      end
     end
   end
 end

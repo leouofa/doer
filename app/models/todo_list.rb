@@ -1,7 +1,7 @@
 class TodoList < ApplicationRecord
   attr_accessor :skip_versioning
 
-  belongs_to :project, optional: true
+  belongs_to :project, optional: true, touch: true
   has_many_attached :files
   has_many :versions, -> { order(version_number: :desc) },
            class_name: "TodoListVersion",

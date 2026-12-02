@@ -27,16 +27,35 @@ module Api
           scope.recent
         end
 
-        paginated_todo_lists, meta = paginate_scope(scope)
-        render json: {
-          todo_lists: paginated_todo_lists.map { |tl| todo_list_json(tl, include_body: true) },
-          meta: meta
-        }
+        version = [
+          TodoList.maximum(:updated_at)&.to_fs(:nsec),
+          TodoList.count,
+          params[:project_id].to_s,
+          params[:scope].to_s,
+          params[:pinned].to_s,
+          params[:q].to_s,
+          params[:limit].to_s,
+          params[:offset].to_s
+        ]
+
+        render_cached_json(cache_key: [ "api/v1/todo_lists/index", *version ], etag: version) do
+          paginated_todo_lists, meta = paginate_scope(scope)
+          {
+            todo_lists: paginated_todo_lists.map { |tl| todo_list_json(tl, include_body: true) },
+            meta: meta
+          }
+        end
       end
 
       def show
         render_md = params[:render_markdown].to_s == "true" || params[:render_markdown].to_s == "1"
-        render json: todo_list_json(@todo_list, include_body: true, render_markdown: render_md, include_attachments: true)
+        render_cached_json(
+          cache_key: [ "api/v1/todo_lists/show", @todo_list.cache_key_with_version, render_md ],
+          etag: [ @todo_list, render_md ],
+          last_modified: @todo_list.updated_at
+        ) do
+          todo_list_json(@todo_list, include_body: true, render_markdown: render_md, include_attachments: true)
+        end
       end
 
       def create

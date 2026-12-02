@@ -10,15 +10,31 @@ module Api
           scope = scope.where("name ILIKE :q OR description ILIKE :q", q: query)
         end
 
-        paginated_projects, meta = paginate_scope(scope)
-        render json: {
-          projects: paginated_projects.map { |project| project_json(project) },
-          meta: meta
-        }
+        version = [
+          Project.maximum(:updated_at)&.to_fs(:nsec),
+          Project.count,
+          params[:q].to_s,
+          params[:limit].to_s,
+          params[:offset].to_s
+        ]
+
+        render_cached_json(cache_key: [ "api/v1/projects/index", *version ], etag: version) do
+          paginated_projects, meta = paginate_scope(scope)
+          {
+            projects: paginated_projects.map { |project| project_json(project) },
+            meta: meta
+          }
+        end
       end
 
       def show
-        render json: project_json(@project, include_todo_lists: true)
+        render_cached_json(
+          cache_key: [ "api/v1/projects/show", @project.cache_key_with_version ],
+          etag: @project,
+          last_modified: @project.updated_at
+        ) do
+          project_json(@project, include_todo_lists: true)
+        end
       end
 
       def create
