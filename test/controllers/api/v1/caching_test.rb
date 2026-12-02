@@ -58,7 +58,7 @@ module Api
 
         get api_v1_stats_url
         assert_response :success
-        assert_nil response.headers["ETag"]
+        assert_not_includes response.headers["Cache-Control"].to_s, "must-revalidate"
       end
     end
   end
