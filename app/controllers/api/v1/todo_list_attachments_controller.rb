@@ -1,12 +1,16 @@
 module Api
   module V1
     class TodoListAttachmentsController < BaseController
-      before_action :set_todo_list
+      before_action :set_todo_list, only: %i[create destroy]
 
       def index
-        render json: {
-          attachments: @todo_list.files.map { |file| attachment_json(file) }
-        }
+        cache_key = "todo_lists/#{params[:id]}/attachments/index/host=#{request.base_url}"
+        render_cached_json(cache_key) do
+          todo_list = TodoList.find(params[:id])
+          {
+            attachments: todo_list.files.map { |file| attachment_json(file) }
+          }
+        end
       end
 
       def create
