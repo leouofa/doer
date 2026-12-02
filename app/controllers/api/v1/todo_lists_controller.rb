@@ -30,6 +30,8 @@ module Api
         version = [
           TodoList.maximum(:updated_at)&.to_fs(:nsec),
           TodoList.count,
+          Project.maximum(:updated_at)&.to_fs(:nsec),
+          TodoList.where(pinned: true).order(:pinned_position, :id).pluck(:id, :pinned_position),
           params[:project_id].to_s,
           params[:scope].to_s,
           params[:pinned].to_s,
@@ -50,8 +52,8 @@ module Api
       def show
         render_md = params[:render_markdown].to_s == "true" || params[:render_markdown].to_s == "1"
         render_cached_json(
-          cache_key: [ "api/v1/todo_lists/show", @todo_list.cache_key_with_version, render_md ],
-          etag: [ @todo_list, render_md ],
+          cache_key: [ "api/v1/todo_lists/show", @todo_list.cache_key_with_version, @todo_list.project&.cache_key_with_version, render_md ],
+          etag: [ @todo_list, @todo_list.project, render_md ],
           last_modified: @todo_list.updated_at
         ) do
           todo_list_json(@todo_list, include_body: true, render_markdown: render_md, include_attachments: true)

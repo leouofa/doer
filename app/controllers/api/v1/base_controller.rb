@@ -113,9 +113,9 @@ module Api
           return render json: block.call
         end
 
-        expires_in expires_in, public: false, must_revalidate: true
+        expires_in 0, public: false, must_revalidate: true
         if stale?(etag: etag, last_modified: last_modified, public: false)
-          payload = Rails.cache.fetch(cache_key, expires_in: expires_in, &block)
+          payload = Rails.cache.fetch([ cache_key, request.base_url ], expires_in: expires_in, &block)
           render json: payload
         end
       end
