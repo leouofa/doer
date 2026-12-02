@@ -4,14 +4,14 @@ module Api
   module V1
     class CachingTest < ActionDispatch::IntegrationTest
       setup do
-        @original_perform_caching = ActionController::Base.perform_caching
+        @original_perform_caching = Api::V1::BaseController.perform_caching
         @original_cache_store = Rails.cache
-        ActionController::Base.perform_caching = true
+        Api::V1::BaseController.perform_caching = true
         Rails.cache = ActiveSupport::Cache::MemoryStore.new
       end
 
       teardown do
-        ActionController::Base.perform_caching = @original_perform_caching
+        Api::V1::BaseController.perform_caching = @original_perform_caching
         Rails.cache = @original_cache_store
       end
 
@@ -54,7 +54,7 @@ module Api
       end
 
       test "caching is bypassed when perform_caching is false" do
-        ActionController::Base.perform_caching = false
+        Api::V1::BaseController.perform_caching = false
 
         get api_v1_stats_url
         assert_response :success
