@@ -75,13 +75,7 @@ class TodoListsController < ApplicationController
   end
 
   def reorder_pinned
-    todo_list_ids = params[:todo_list_ids] || []
-
-    TodoList.transaction do
-      todo_list_ids.each_with_index do |id, index|
-        TodoList.where(id: id, pinned: true).update_all(pinned_position: index + 1)
-      end
-    end
+    TodoList.reorder_pinned!(params[:todo_list_ids])
 
     respond_to do |format|
       format.json { render json: { status: :ok } }
